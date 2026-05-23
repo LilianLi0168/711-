@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7-11 超值組合餐 互動計算機</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f8ff; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #ff3b30; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+        .section { margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 20px; }
+        .section-title { font-weight: bold; font-size: 18px; margin-bottom: 10px; color: #0076ff; }
+        .btn-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        button { padding: 12px 8px; border: 2px solid #ddd; border-radius: 8px; background-color: #fff; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        button:hover { background-color: #f9f9f9; }
+        button.active { border-color: #ff9500; background-color: #ffe6cc; font-weight: bold; color: #d66400; }
+        .result-bar { background-color: #fff2f2; border: 2px solid #ff3b30; padding: 15px; border-radius: 10px; text-align: center; margin-top: 20px; }
+        .total-price { font-size: 24px; font-weight: bold; color: #ff3b30; }
+        .save-money { color: #4cd964; font-weight: bold; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>超值組合餐 互動配</h1>
+    <div class="subtitle">活動期間：2026/4/15 ➔ 5/26</div>
+
+    <div class="section">
+        <div class="section-title">1. 選擇主食組合價</div>
+        <div class="btn-group">
+            <button onclick="selectMain(45, 25, '統一草莓夾心麵包')" id="m45">45元組<br><small>草莓麵包</small></button>
+            <button onclick="selectMain(55, 35, '金黃起司三明治')" id="m55">55元組<br><small>起司三明治</small></button>
+            <button onclick="selectMain(65, 42, '乾杯炭火燒肉包')" id="m65">65元組<br><small>燒肉包</small></button>
+            <button onclick="selectMain(75, 55, '晶華爆蛋肉燥飯糰')" id="m75">75元組<br><small>肉燥飯糰</small></button>
+            <button onclick="selectMain(85, 69, '塔塔香炸鱈魚堡')" id="m85">85元組<br><small>鱈魚堡</small></button>
+            <button onclick="selectMain(95, 79, '花生熔岩雞腿堡')" id="m95">95元組<br><small>雞腿堡</small></button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">2. 選擇搭配飲品 (免加價原價)</div>
+        <div class="btn-group">
+            <button onclick="selectDrink(0, 35, 'CITY CAFE 美式')" id="d1">中杯美式</button>
+            <button onclick="selectDrink(0, 45, '每日C葡萄汁')" id="d2">每日C葡萄汁</button>
+            <button onclick="selectDrink(0, 35, '阿華田麥芽牛奶')" id="d3">阿華田牛奶</button>
+            <button onclick="selectDrink(0, 35, '貝納頌經典拿鐵')" id="d4">貝納頌拿鐵</button>
+            <button onclick="selectDrink(0, 45, '德記洋行烏龍茶')" id="d5">德記烏龍茶</button>
+            <button onclick="selectDrink(0, 30, '立頓原味奶茶')" id="d6">立頓奶茶</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">3. 加價升級選項 (選填)</div>
+        <div class="btn-group">
+            <button onclick="toggleUpgrade(10, 'upgrade1')" id="upgrade1">+10元升級<br><small>中杯拿鐵/現萃茶</small></button>
+            <button onclick="toggleUpgrade(10, 'upgrade2')" id="upgrade2">+10元加購<br><small>LADEARS甜點</small></button>
+        </div>
+    </div>
+
+    <div class="result-bar">
+        <div id="summary">請選擇上方品項開始搭配</div>
+        <div class="total-price" id="totalDisplay">總金額：$0 元</div>
+        <div class="save-money" id="saveDisplay"></div>
+    </div>
+</div>
+
+<script>
+    let basePrice = 0;
+    let originalMainPrice = 0;
+    let originalDrinkPrice = 0;
+    let upgradePrice = 0;
+    
+    let mainName = "";
+    let drinkName = "";
+    let upgradeNames = [];
+
+    function selectMain(price, originalPrice, name) {
+        basePrice = price;
+        originalMainPrice = originalPrice;
+        mainName = name;
+        
+        // 切換按鈕樣式
+        ['m45','m55','m65','m75','m85','m95'].forEach(id => document.getElementById(id).classList.remove('active'));
+        document.getElementById('m' + price).classList.add('active');
+        calculate();
+    }
+
+    function selectDrink(addPrice, originalPrice, name) {
+        originalDrinkPrice = originalPrice;
+        drinkName = name;
+        
+        ['d1','d2','d3','d4','d5','d6'].forEach(id => document.getElementById(id).classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        calculate();
+    }
+
+    function toggleUpgrade(price, id) {
+        const btn = document.getElementById(id);
+        if (btn.classList.contains('active')) {
+            btn.classList.remove('active');
+            upgradePrice -= price;
+        } else {
+            btn.classList.add('active');
+            upgradePrice += price;
+        }
+        calculate();
+    }
+
+    function calculate() {
+        if (basePrice === 0 || originalDrinkPrice === 0) {
+            document.getElementById('summary').innerText = "請選取「主食」與「飲品」進行結算";
+            return;
+        }
+        
+        let finalTotal = basePrice + upgradePrice;
+        let originalTotal = originalMainPrice + originalDrinkPrice + upgradePrice;
+        let saved = originalTotal - finalTotal;
+
+        document.getElementById('summary').innerText = `已選：${mainName} + ${drinkName}`;
+        document.getElementById('totalDisplay').innerText = `組合活動價：$${finalTotal} 元`;
+        document.getElementById('saveDisplay').innerText = `（比原價 $${originalTotal} 元，現省了 $${saved} 元！）`;
+    }
+</script>
+
+</body>
+</html>
